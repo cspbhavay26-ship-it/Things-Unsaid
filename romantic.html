@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admiration</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #010307;
+            --bg-blue: #050918;
+            --text-main: rgba(230, 235, 255, 0.9);
+            --text-dim: rgba(180, 190, 210, 0.2);
+            --accent: rgba(140, 160, 200, 0.4);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-dark);
+            background: radial-gradient(circle at center, var(--bg-blue) 0%, var(--bg-dark) 100%);
+            color: var(--text-main);
+            font-family: 'Playfair Display', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        #start-prompt {
+            position: absolute;
+            font-family: 'Lora', serif;
+            font-size: 0.65rem;
+            letter-spacing: 0.6rem;
+            color: var(--text-dim);
+            transition: opacity 2s ease;
+            text-transform: uppercase;
+        }
+
+        .container {
+            text-align: center;
+            max-width: 700px;
+            padding: 40px;
+            opacity: 0;
+            transition: opacity 5s ease;
+            pointer-events: none;
+            position: absolute;
+        }
+
+        .static-text {
+            font-size: 1.1rem;
+            line-height: 2.5;
+            letter-spacing: 0.12rem;
+            color: var(--text-dim);
+            font-weight: 400;
+        }
+
+        #dynamic-phrase {
+            display: block;
+            font-size: 1.6rem;
+            font-style: italic;
+            min-height: 2.2rem;
+            margin: 2.5rem 0;
+            color: var(--text-main);
+            opacity: 0;
+            font-weight: 400;
+            text-shadow: 0 0 20px rgba(255,255,255,0.05);
+        }
+
+        #new-year {
+            position: absolute;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            letter-spacing: 0.8rem;
+            color: var(--accent);
+            opacity: 0;
+            transition: opacity 8s ease;
+            text-transform: uppercase;
+            font-style: italic;
+            text-align: center;
+            width: 100%;
+        }
+
+        #audio-status {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--text-dim);
+            font-family: 'Lora', serif;
+            font-size: 0.5rem;
+            letter-spacing: 0.2rem;
+            text-transform: uppercase;
+            opacity: 0;
+            transition: opacity 2s ease;
+        }
+
+        @keyframes breathe-text {
+            0% { opacity: 0; transform: translateY(12px); filter: blur(5px); }
+            25% { opacity: 1; transform: translateY(0); filter: blur(0); }
+            75% { opacity: 1; transform: translateY(0); filter: blur(0); }
+            100% { opacity: 0; transform: translateY(-12px); filter: blur(5px); }
+        }
+    </style>
+</head>
+<body onclick="startExperience()">
+
+    <div id="start-prompt">enter the quiet</div>
+
+    <div class="container" id="main-content">
+        <div class="static-text">I don’t know if anyone ever told you this,</div>
+        <div class="static-text">but the way you</div>
+        <span id="dynamic-phrase"></span>
+        <div class="static-text">is something I’ve always admired.</div>
+    </div>
+
+    <div id="new-year">Happy New Year</div>
+    <div id="audio-status">Audio Loading...</div>
+
+    <audio id="bg-music" loop preload="auto">
+        <source src="https://www.bensound.com/bensound-music/bensound-slowmotion.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const phrases = [
+            "make people feel comfortable without even trying",
+            "have a way of making moments feel lighter",
+            "choose calm when things could easily turn chaotic",
+            "know exactly when to joke and when to just listen",
+            "care deeply, but never loudly"
+        ];
+
+        let phraseIndex = 0;
+        let started = false;
+        const phraseElement = document.getElementById('dynamic-phrase');
+        const mainContent = document.getElementById('main-content');
+        const startPrompt = document.getElementById('start-prompt');
+        const audio = document.getElementById('bg-music');
+        const newYear = document.getElementById('new-year');
+        const status = document.getElementById('audio-status');
+
+        function startExperience() {
+            if (started) return;
+            started = true;
+
+            startPrompt.style.opacity = '0';
+            
+            // Audio Fade-in Logic
+            audio.volume = 0;
+            audio.play().then(() => {
+                let vol = 0;
+                const fadeIn = setInterval(() => {
+                    if (vol < 0.35) {
+                        vol += 0.01;
+                        audio.volume = vol;
+                    } else {
+                        clearInterval(fadeIn);
+                    }
+                }, 200);
+            }).catch(e => {
+                status.style.opacity = '1';
+                status.textContent = "Please check volume";
+            });
+
+            // Delay content to match audio feel
+            setTimeout(() => {
+                mainContent.style.opacity = '1';
+                cyclePhrases();
+            }, 3000);
+        }
+
+        function cyclePhrases() {
+            if (phraseIndex < phrases.length) {
+                phraseElement.textContent = phrases[phraseIndex];
+                phraseElement.style.animation = "none";
+                void phraseElement.offsetWidth; 
+                phraseElement.style.animation = "breathe-text 9s forwards";
+                
+                setTimeout(() => {
+                    phraseIndex++;
+                    if (phraseIndex < phrases.length) {
+                        cyclePhrases();
+                    } else {
+                        endExperience();
+                    }
+                }, 9000); 
+            }
+        }
+
+        function endExperience() {
+            setTimeout(() => {
+                mainContent.style.opacity = '0';
+                
+                // Cinematic delay for the final message
+                setTimeout(() => {
+                    newYear.style.opacity = '1';
+                    fadeOutAudio();
+                }, 5000);
+            }, 3000);
+        }
+
+        function fadeOutAudio() {
+            const fadeInterval = setInterval(() => {
+                if (audio.volume > 0.005) {
+                    audio.volume -= 0.005;
+                } else {
+                    audio.pause();
+                    clearInterval(fadeInterval);
+                }
+            }, 600);
+        }
+    </script>
+</body>
+</html>
